@@ -1,8 +1,8 @@
-# From-scratch network (src/from_scratch.py) — NumPy only
+# From-scratch network (src/from_scratch.py) - NumPy only
 numpy>=1.26
 matplotlib>=3.8
 
-# GAN (src/gan.py) — needs TensorFlow; CPU build is enough for MNIST
+# GAN (src/gan.py) - needs TensorFlow; CPU build is enough for MNIST
 tensorflow-cpu>=2.15
 
 # Optional: sklearn is only a fallback data source (load_digits) if the

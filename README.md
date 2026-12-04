@@ -3,17 +3,17 @@
 Two ways of learning handwritten digits from the MNIST dataset (60,000 training
 + 10,000 test images, 28×28 greyscale, digits 0–9):
 
-1. **A GAN** (`src/gan.py`, `notebooks/01_mnist_gan.ipynb`) — a generator learns
+1. **A GAN** (`src/gan.py`, `notebooks/01_mnist_gan.ipynb`) - a generator learns
    to draw digits from random noise while a discriminator learns to spot the
    fakes.
 2. **A neural network built from scratch in pure NumPy** (`src/from_scratch.py`,
-   `notebooks/02_from_scratch_neural_network.ipynb`) — no framework: the
+   `notebooks/02_from_scratch_neural_network.ipynb`) - no framework: the
    layers, forward pass, loss, and backpropagation are all written out by
    hand. This is the intellectual core of the repo.
 
 ## The question
 
-Can I build the machinery of deep learning myself — not just call it — and
+Can I build the machinery of deep learning myself - not just call it - and
 can two networks trained against each other learn to generate data? The
 from-scratch network exists to answer the first half: if you can't derive
 backpropagation and implement it, you don't yet understand what a framework
@@ -40,7 +40,7 @@ min_G max_D  E_x[log D(x)] + E_z[log(1 - D(G(z)))]
 
 and both losses are binary cross-entropy. At the ideal equilibrium the
 discriminator is guessing: accuracy ≈ 50% and both losses near ln(2) ≈ 0.69.
-That is the signature to look for — a discriminator accuracy near 100% means
+That is the signature to look for - a discriminator accuracy near 100% means
 it is too strong and the generator gets almost no useful gradient; a collapse
 to 0% with identical outputs is mode collapse, the classic GAN failure.
 
@@ -50,15 +50,15 @@ discriminator Flatten → Dense 512 → 256 with LeakyReLU, then a sigmoid.
 LeakyReLU keeps a gradient flowing where plain ReLU would go dead;
 BatchNorm stabilises training while the target moves (the discriminator keeps
 improving); `tanh` bounds generator output to [-1, 1], matching the rescaled
-real images. Optimizer: `Adam(lr=0.0002, beta_1=0.5)` — the low `beta_1` is
+real images. Optimizer: `Adam(lr=0.0002, beta_1=0.5)` - the low `beta_1` is
 the standard GAN choice, keeping the optimizer from over-smoothing the noisy,
 adversarial gradients.
 
 ### The from-scratch network: the maths, in full
 
 Architecture: **784 → 256 (tanh) → 32 (tanh) → 10 (sigmoid)**, trained by
-full-batch gradient descent — every epoch is a single gradient step over all
-60,000 training examples at once — minimising binary cross-entropy on
+full-batch gradient descent - every epoch is a single gradient step over all
+60,000 training examples at once - minimising binary cross-entropy on
 one-hot labels.
 
 **Forward propagation.** For one layer, with `a_prev` the incoming
@@ -97,7 +97,7 @@ Two details matter:
 
 - **The output layer simplifies.** The loss derivative is `(a - y)/(a·(1-a))`
   and the sigmoid derivative is `a·(1-a)`, so they cancel and the output
-  error is just `(a - y)` — the plain prediction error. That cancellation is
+  error is just `(a - y)` - the plain prediction error. That cancellation is
   why sigmoid + cross-entropy is the standard pairing.
 - **A quirk in the original code, kept deliberately:** the gradient is
   divided by the number of neurons in the layer, not by `m = 60,000`, the
@@ -109,7 +109,7 @@ Two details matter:
   `src/from_scratch.py` instead of silently corrected.
 
 **Weight initialisation:** `W ~ N(0, 1)`, biases at 0. Random weights break
-symmetry between hidden units — if every unit started identical, they would
+symmetry between hidden units - if every unit started identical, they would
 receive identical gradients and learn identical features forever.
 
 **Why it learns slowly.** One epoch is one gradient step on the whole
@@ -119,7 +119,7 @@ why the network needs hundreds of epochs to reach good accuracy, and why the
 
 ## Verified results
 
-### GAN — original saved training log (not re-run at full length)
+### GAN - original saved training log (not re-run at full length)
 
 Training was launched for 10,000 epochs (batch size 32). The saved log keeps
 only the last 5,000 lines, covering **epochs 759–5758**, so the run is
@@ -133,7 +133,7 @@ verified to have reached at least epoch 5758; whether it completed all
 | Window range | 0.451 – 0.863 | 31.25 – 75% | 0.687 – 1.111 |
 
 Read: the discriminator stayed well above chance (50%) through the whole
-visible window, so the generator had not yet caught up when the log ends —
+visible window, so the generator had not yet caught up when the log ends -
 the game was still in the discriminator's favour. No generated-sample images
 survive from the original run (it saved them to a Colab-only path), so the
 `images/` grids here come from the short re-run below, labelled as such.
@@ -148,14 +148,14 @@ survive from the original run (it saved them to a Colab-only path), so the
 | 150–300 | 0.125 | 95.8% | 3.594 |
 | 300–500 | 0.499 | 72.7% | 1.543 |
 
-Final epoch (499): **D loss 0.678, D accuracy 46.88%, G loss 0.636** — both
+Final epoch (499): **D loss 0.678, D accuracy 46.88%, G loss 0.636** - both
 losses essentially at ln(2) ≈ 0.69, i.e. the discriminator is guessing, the
 equilibrium the original run was approaching at epoch 763 (D 0.578, 68.75%,
 G 0.720). Early on the discriminator dominates completely (it spots noise
 easily); the generator catches up only after ~300 epochs. The sample grids
 in `images/` show the same story honestly: epoch 0 is pure noise, epoch 500
 shows digit-shaped blobs (loops and curves you can read as 0s, 3s, 9s) that
-are still grainy — 500 epochs gets the game to equilibrium but not crisp
+are still grainy - 500 epochs gets the game to equilibrium but not crisp
 digits; that takes the thousands of epochs the original ran. Full per-epoch
 history: `images/gan_500ep_history.csv`.
 
@@ -164,25 +164,25 @@ code. First, the original `train_on_batch` + shared-optimizer +
 `trainable = False` pattern **silently breaks under Keras 3**: the
 discriminator freezes entirely, so a 500-epoch run of the unmodified pattern
 gave D loss climbing 0.65 → 3.27, D accuracy falling to 34%, G loss
-collapsing to 0.004, and a final grid of pure static — the generator had
+collapsing to 0.004, and a final grid of pure static - the generator had
 learned only to exploit a frozen discriminator. Second, re-using one
 optimizer across models raises `ValueError: Unknown variable` in Keras 3.
 The training loop was therefore rewritten with explicit `GradientTape`
 steps and one Adam optimizer per network (`src/gan.py`); the game, the
 architecture, and the hyperparameters are unchanged.
 
-### From-scratch network — re-runs on this machine
+### From-scratch network - re-runs on this machine
 
 | Run | Cost (first → last epoch) | Test accuracy (10,000 digits) | Time |
 |---|---|---|---|
-| Original saved run | ~29 → ~3 over the saved epochs | **15.5%** (1,550/10,000) | — |
+| Original saved run | ~29 → ~3 over the saved epochs | **15.5%** (1,550/10,000) | - |
 | Re-run, 100 epochs, lr 0.0008 | 20.04 → 1.53 | **71.88%** (7,188/10,000) | 852 s (8.5 s/epoch) |
 | Re-run, 200 epochs, lr 0.0008 | 20.04 → 1.26 | **76.88%** (7,688/10,000) | 1,510 s (7.6 s/epoch) |
 
 **About the original 15.5%.** It looks like a contradiction of the tuning
 log, but it isn't one: the original notebook's saved training output prints
 only epochs 0–9, and both saved cost curves span only epochs 0–9. The saved
-run reached just 10 epochs (the code asked for 100) — at 10 epochs the
+run reached just 10 epochs (the code asked for 100) - at 10 epochs the
 network has barely started learning, and 15.5% is exactly what a 10-epoch
 network scores. The 15.5% is real, but it measures a 10-epoch network, not a
 100-epoch one.
@@ -190,7 +190,7 @@ network scores. The 15.5% is real, but it measures a 10-epoch network, not a
 **About the 85.69% claim.** A tuning log in the original notebook claims
 85.69% at 1,500 epochs, lr 0.0008 (with 72.13% at 100, 78.38% at 200, and
 82.50% at 500 epochs). No saved output backs any of those numbers, so they
-were treated as unverified — but both checked entries now reproduce closely:
+were treated as unverified - but both checked entries now reproduce closely:
 **71.88% measured vs 72.13% claimed at 100 epochs** and **76.88% measured
 vs 78.38% claimed at 200 epochs**. The log runs 0.25–1.5 points above the
 seed-0 re-runs, consistent with random weight initialisation (the original
@@ -208,7 +208,7 @@ re-verified", not as a result.
 pip install -r requirements.txt
 ```
 
-From-scratch network (NumPy only — no TensorFlow needed):
+From-scratch network (NumPy only - no TensorFlow needed):
 
 ```bash
 python src/from_scratch.py --epochs 100 --lr 0.0008 --plot images/cost_curve_100ep.png
@@ -233,7 +233,7 @@ fetched as the standard `mnist.npz` from
 (the same file `keras.datasets` serves) and cached under `data/` (git-ignored).
 The from-scratch code downloads it directly, so it runs without TensorFlow.
 If the download ever fails, `sklearn.datasets.load_digits` (8×8 digits) is
-the documented fallback — but the download works, and all results above use
+the documented fallback - but the download works, and all results above use
 the real MNIST.
 
 ## What changed from the originals
@@ -244,13 +244,13 @@ the real MNIST.
   explicit `Input` first layers; sample images now save to a
   caller-chosen directory instead of the hardcoded Colab path
   `/content/images/`; **the training loop was rewritten with explicit
-  `GradientTape` steps and one Adam optimizer per network** — the original
+  `GradientTape` steps and one Adam optimizer per network** - the original
   `train_on_batch` + shared-optimizer + `trainable = False` pattern
   silently breaks under Keras 3 (measured: D loss 0.65 → 3.27, D accuracy
   34%, G loss 0.004, final grid pure static). Architecture, game, and
   hyperparameters unchanged.
 - **From-scratch net:** two dead helpers (`leaky_relu` / `d_leaky_relu`)
-  referenced an undefined variable `A` instead of their argument — fixed to
+  referenced an undefined variable `A` instead of their argument - fixed to
   use the argument (they were never called, but would have raised
   `NameError`); the loss is now clipped away from 0/1 so `log(0)` can never
   produce `inf`/`nan`; a `load_mnist` helper replaces the Keras-only data
@@ -262,22 +262,22 @@ the real MNIST.
 
 ## What I'd do next
 
-1. **Finish verifying the tuning log** — the 100- and 200-epoch entries
+1. **Finish verifying the tuning log** - the 100- and 200-epoch entries
    check out (71.88% vs 72.13% claimed; 76.88% vs 78.38% claimed); a full
    1,500-epoch run (~3.5 h on this machine, minutes on a GPU or with
    mini-batches) would settle the 85.69% claim for good.
 2. **Mini-batch gradient descent** for the from-scratch net: 60,000-example
    full-batch steps are the slowest possible way to train. Batches of 128
    would give 469 updates per epoch instead of 1, and almost certainly reach
-   higher accuracy faster — at the cost of noisier gradients.
-3. **Fix the gradient scaling properly** — divide by `m` (the honest average
+   higher accuracy faster - at the cost of noisier gradients.
+3. **Fix the gradient scaling properly** - divide by `m` (the honest average
    gradient) and re-tune the learning rate, rather than relying on the
    `m / n_neurons` accident. Compare the two directly.
 4. **A convolutional discriminator/generator** for the GAN: the current
    models are plain MLPs that ignore the spatial structure of images. Even a
    small CNN would produce visibly better digits, and it would make the
    "discriminator still winning at epoch 5758" problem concrete.
-5. **Longer GAN training with sample grids** — run the full 10,000 epochs on
+5. **Longer GAN training with sample grids** - run the full 10,000 epochs on
    a GPU and track D accuracy drifting toward 50% as the generator catches
    up; save grids every 500 epochs to show the digits emerging.
 
