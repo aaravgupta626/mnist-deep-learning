@@ -1,11 +1,11 @@
-"""MNIST GAN — generator vs. discriminator, modern Keras (TensorFlow 2.x).
+"""MNIST GAN - generator vs. discriminator, modern Keras (TensorFlow 2.x).
 
 Cleaned-up version of the original notebook code (``021`` in the source
 collection). The architecture and training loop are the original author's;
 the changes are:
 
-* ``from keras.layers.advanced_activations import LeakyReLU`` — removed in
-  modern Keras — replaced with ``from keras.layers import LeakyReLU``;
+* ``from keras.layers.advanced_activations import LeakyReLU`` - removed in
+  modern Keras - replaced with ``from keras.layers import LeakyReLU``;
 * ``keras`` imports replaced with ``tensorflow.keras`` (the maintained path);
 * ``Adam(0.0002, 0.5)`` made explicit as ``Adam(learning_rate=0.0002,
   beta_1=0.5)`` (positional args were deprecated);
@@ -31,7 +31,7 @@ probability that it is real. Training alternates:
 
 At equilibrium D is right about half the time (accuracy ~50%): it can no
 longer tell real from generated. Both losses are binary cross-entropy, so
-a loss near ln(2) ≈ 0.69 means the classifier is guessing — which, for a
+a loss near ln(2) ≈ 0.69 means the classifier is guessing - which, for a
 GAN, is the *goal* for the discriminator. See the README for the full
 minimax objective and why "D accuracy ~50%" is success, not failure.
 
@@ -51,7 +51,7 @@ repo was verified against):
 
 Measured on a 500-epoch run of the old pattern: D loss climbed 0.65 → 3.27,
 D accuracy fell to 34% (worse than chance), G loss collapsed to 0.004, and
-the final sample grid was pure static — the generator had learned only to
+the final sample grid was pure static - the generator had learned only to
 exploit a frozen discriminator. The loop below is the version-proof
 equivalent: explicit ``GradientTape`` steps with a separate optimizer for
 each network, applying D's gradients to D's weights only and G's gradients

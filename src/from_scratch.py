@@ -1,4 +1,4 @@
-"""Hand-built neural network on MNIST — NumPy only, no deep-learning framework.
+"""Hand-built neural network on MNIST - NumPy only, no deep-learning framework.
 
 This is a cleaned-up version of the original notebook code (``022`` in the
 source collection). The learning code is the original author's: a ``Layer``
@@ -7,7 +7,7 @@ activations, a sigmoid output layer, and binary cross-entropy (log loss)
 applied to one-hot labels. Cleanups are limited to:
 
 * fixing two dead helpers (``leaky_relu`` / ``d_leaky_relu`` referenced an
-  undefined variable ``A`` instead of their argument — they were never called,
+  undefined variable ``A`` instead of their argument - they were never called,
   but they would have raised ``NameError`` if used);
 * a ``load_mnist`` helper that fetches the standard MNIST ``.npz`` directly
   instead of requiring TensorFlow/Keras just to load the data;
@@ -100,7 +100,7 @@ def d_logloss(y, a):
 
     dL/da = (a - y) / (a * (1 - a)). Paired with the sigmoid derivative in
     backpropagation, the (a * (1 - a)) cancels and the output-layer error
-    simplifies to (a - y) — see the README.
+    simplifies to (a - y) - see the README.
     """
     a = np.clip(a, 1e-12, 1 - 1e-12)
     return (a - y) / (a * (1 - a))
@@ -116,7 +116,7 @@ def load_mnist(cache_dir="data"):
     Downloads the standard ``mnist.npz`` (the same file ``keras.datasets``
     serves) into ``cache_dir`` on first use, then reuses it. No TensorFlow
     needed. Falls back to sklearn's ``load_digits`` (8x8 digits, 1,797
-    samples) only if the download fails — and says so loudly.
+    samples) only if the download fails - and says so loudly.
     """
     os.makedirs(cache_dir, exist_ok=True)
     path = os.path.join(cache_dir, "mnist.npz")
@@ -143,7 +143,7 @@ def one_hot(labels, n_classes=10):
 class Layer:
     """A single fully-connected layer with manual forward/backward passes.
 
-    ``lr`` is a class attribute, so every layer shares the learning rate —
+    ``lr`` is a class attribute, so every layer shares the learning rate -
     that is how the original was written (lr = 0.0008).
     """
 
@@ -173,7 +173,7 @@ class Layer:
         dA_prev = W.T @ dC                   (error passed to the layer below)
 
         NOTE (original quirk, kept deliberately): the gradient is divided by
-        ``dC.shape[0]`` — the number of neurons in *this* layer — rather
+        ``dC.shape[0]`` - the number of neurons in *this* layer - rather
         than by ``m``, the number of training examples. The ``np.dot`` sums
         over all m examples, so the update is effectively scaled by m /
         n_neurons. With m = 60,000 this makes the effective step much larger
@@ -202,7 +202,7 @@ def train(layers, x_train, y_train_onehot, epochs, log_every=10):
 
     Returns the list of per-epoch costs. Prints progress every ``log_every``
     epochs. One epoch is one gradient step on the whole dataset (not one
-    step per example, and not mini-batches) — so "1500 epochs" means 1500
+    step per example, and not mini-batches) - so "1500 epochs" means 1500
     gradient steps, each over the full training set.
     """
     m = x_train.shape[0]
